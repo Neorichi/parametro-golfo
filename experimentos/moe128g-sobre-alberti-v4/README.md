@@ -81,7 +81,7 @@ En ck_100, por lengua:
 | E0 (reproducción) | 0,8697 | 0,9425 | 1,0035 | 1,0766 | 0,9524 |
 | este experimento | **0,8666** | **0,9381** | **0,9975** | **1,0737** | **0,9485** |
 
-E0 es el código y el comando de alberti-v4 sin tocar, con la misma semilla y el mismo tipo de GPU que este experimento. Queda a −1,0 mBPB de la cifra publicada (B200 frente a H200). Por eso la comparación justa es contra E0: −3,9 mBPB en el corte final, y mejora en las cuatro lenguas y en los cinco cortes.
+E0 es el código y el comando de alberti-v4 sin tocar, con la misma semilla, en una H200. Este experimento corrió en una H200 NVL; las dos son Hopper. E0 queda a −1,0 mBPB de la cifra publicada, que se obtuvo en una B200. Por eso la comparación justa es contra E0: −3,9 mBPB en el corte final, y mejora en las cuatro lenguas y en los cinco cortes.
 
 Segunda semilla (102) del mismo experimento, en curso: 1,1811 / 1,0551 / 0,9965 en ck_010 / ck_025 / ck_050.
 
