@@ -55,7 +55,7 @@ Se hicieron sin gradiente, en filas de entreno o tokens aleatorios, nunca en el 
 | Causalidad en ck_100, con las filas de entreno 0 y 1, perturbando desde la posición 300 (`comprueba_ck100.json`) | diferencia en el pasado 1,9e-6, lote 2,9e-5, logsumexp 5,5e-7: ok |
 | PR #149 con tokens aleatorios (`pr149_ck100.json`) | futuro 0, lote 1,9e-5, logsumexp 4,8e-7: ok |
 | Cargador portátil del Hub frente a la exportación evaluada (`prueba_hub.json`) | logits iguales hasta 1,9e-6 en ck_010 y 3,8e-6 en ck_100 |
-| `verify_release.py --kit kit --results . --fits .` | resultados originales, manifiestos, compuerta y FLOPs: ok |
+| `montar_kit.py --out KIT` y `verify_release.py --kit KIT --results . --fits .` | receta, tokenizador, resultados originales, manifiestos, compuerta y FLOPs: ok. El kit montado es idéntico byte a byte al evaluado, salvo los manifiestos de puntuación, rehechos con nuestros resultados |
 
 ## Por qué se puede aplicar tal cual
 
@@ -72,7 +72,8 @@ Se hicieron sin gradiente, en filas de entreno o tokens aleatorios, nunca en el 
 
 | Fichero | Qué es |
 |---|---|
-| `kit/` | El kit de la #284, montado con su `assemble.py` y adaptado con `adaptar_kit.py` y `fijar_compuerta.py`. Lleva `rebuild.py`, `prefix_index.py`, `prefix_bpe.py`, la configuración, el código de modelo evaluado y los hashes de cada corte. |
+| `receta/` | El kit de la #284, montado con su `assemble.py` y adaptado con `adaptar_kit.py` y `fijar_compuerta.py`. Lleva `rebuild.py`, `prefix_index.py`, `prefix_bpe.py`, la configuración, el código de modelo evaluado y los hashes de cada corte. Como en la #283, los manifiestos van en `scores/manifest-ck_NNN.json` y el tokenizador se toma del repo, porque el leaderboard toma cualquier `ck_NNN.json` como resultado de lm-eval. |
+| `montar_kit.py` | Monta el kit desde `receta/` y lo verifica (adaptado de `assemble.py` de CalvoSeko, sin descargas) |
 | `fit_gate.py`, `gate.py`, `prepare_hub.py` | De CalvoSeko, byte a byte |
 | `verify_release.py` | De CalvoSeko, con la tabla PINS de nuestras exportaciones |
 | `adaptar_kit.py` | Cambia el origen del primer fichero por nuestro repo de pesos y actualiza los hashes |
@@ -80,7 +81,7 @@ Se hicieron sin gradiente, en filas de entreno o tokens aleatorios, nunca en el 
 | `comprueba_frases.py` | Causalidad, normalización y lote en filas de entreno, nunca en el examen |
 | `job_frases.sh` | El trabajo completo que se ejecutó en una RTX 4090 |
 | `results_ck_*.json` | Resultados originales de lm-eval de los 5 cortes. La tabla PINS de `verify_release.py` fija sus bytes |
-| `manifiestos.py` | Rehace `kit/scores/ck_*.json` y los PINS con esos resultados, en el formato de la #284 |
+| `manifiestos.py` | Rehace `receta/scores/manifest-ck_*.json` y los PINS con esos resultados, en el formato de la #284 |
 | `prueba_hub.py` | Compara los logits del cargador portátil de Hugging Face con los de la exportación evaluada |
 | `comprueba_ck100.json`, `pr149_ck100.json`, `prueba_hub.json`, `entorno.json` | Comprobaciones y entorno |
 | `gate-ck_025.json`, `gate-ck_050.json` | Registros de los dos tramos del ajuste: historial, compuerta final y media móvil |
@@ -90,18 +91,20 @@ Se hicieron sin gradiente, en filas de entreno o tokens aleatorios, nunca en el 
 Para comprobar la evidencia sin GPU ni descargas:
 
 ```bash
-python verify_release.py --kit kit --results . --fits .
+python montar_kit.py --out KIT
+python verify_release.py --kit KIT --results . --fits .
 ```
 
 Revisa antes el código. Hace falta Python 3.12, CUDA, una GPU de 24 GB y unos 50 GB de disco.
 
 ```bash
 pip install torch 'transformers==4.57.6' 'lm_eval[hf]==0.4.13' 'datasets==4.4.2' 'pyarrow==27.0.0' 'huggingface_hub==0.36.2' 'numpy==2.3.5' safetensors
-python kit/rebuild.py --cut all --out MODELOS          # nuestra red + índice reconstruido; comprueba todos los hashes
-python fit_gate.py --kit kit --models MODELOS --out NUEVO   # reajuste de la compuerta (el kit ya trae el resultado)
+python montar_kit.py --out KIT                         # si no lo has montado ya
+python KIT/rebuild.py --cut all --out MODELOS          # nuestra red + índice reconstruido; comprueba todos los hashes
+python fit_gate.py --kit KIT --models MODELOS --out NUEVO   # reajuste de la compuerta (el kit ya trae el resultado)
 lm_eval --model hf --model_args pretrained=MODELOS/ck_100,prefix_token_id=1,trust_remote_code=True,dtype=float32 \
   --tasks spanislm_bpb_heldout --include_path evals/bpb_heldout/tasks --batch_size 2 --output_path SALIDA
-python verify_release.py --kit kit --results . --models MODELOS --cut ck_100   # también los modelos reconstruidos
+python verify_release.py --kit KIT --results . --models MODELOS --cut ck_100   # también los modelos reconstruidos
 ```
 
 `fit_gate.py` muestra la diferencia máxima con la compuerta que trae el kit. La aritmética de CUDA puede variar algo entre entornos. Los pesos de Hugging Face usan el cargador portátil de la #284 (`prepare_hub.py`), que reconstruye el índice en CPU al cargar y comprueba su SHA-256. Por eso no se redistribuye el corpus.

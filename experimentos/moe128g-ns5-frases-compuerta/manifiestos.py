@@ -1,7 +1,7 @@
-"""Rehace kit/scores/ck_*.json y la segunda columna de PINS con NUESTROS resultados de lm-eval, en el formato de la #284.
+"""Rehace receta/scores/manifest-ck_*.json y la segunda columna de PINS con NUESTROS resultados de lm-eval (formato de la #284).
 
 Uso: python manifiestos.py CARPETA_EXPERIMENTO REPO_PARAMETRO_GOLFO EVAL_REF RESULTADOS_INSTANCIA
-Así, `verify_release.py --kit kit --results . --fits .` comprueba de punta a punta nuestra exportación.
+Así, `montar_kit.py --out KIT` y `verify_release.py --kit KIT --results . --fits .` comprueban de punta a punta nuestra exportación.
 """
 import hashlib
 import json
@@ -35,19 +35,27 @@ for cut in CUTS:
     r = json.loads(raw)
     assert r["config"]["model_args"]["prefix_token_id"] == 1 and str(r["config"]["batch_size"]) == "2"
     by = {l: r["results"][f"spanislm_bpb_{l}"]["bits_per_byte,none"] for l in WEIGHTS}
-    man = {"inputs": {"model": json.loads((E / "kit/assets" / cut / "hashes.json").read_text()), "exam": exam,
+    man = {"inputs": {"model": json.loads((E / "receta/assets" / cut / "hashes.json").read_text()), "exam": exam,
                       "batch": 2, "device": "cuda", "smoke": False, "lm_eval": r["lm_eval_version"],
                       "transformers": r["transformers_version"], "torch": torch_v},
            "smoke": False, "result": f"results_{cut}.json", "sha256": sha_bytes(raw),
            "weighted_bpb": sum(WEIGHTS[k] * v for k, v in by.items()), "by_language": by,
            "official": (R / "eval" / cut / "BPB.txt").read_text().strip()}
-    (E / "kit/scores" / f"{cut}.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
+    (E / "receta/scores" / f"manifest-{cut}.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
     pins[cut] = sha_bytes(raw)
     print(cut, round(man["weighted_bpb"], 6), pins[cut][:12])
-checks = json.loads((E / "kit/checks.json").read_text())
+def fuente(rel):
+    if rel == "assets/tokenizer.json":
+        return E.parents[1] / "tokenizer/spanislm-16k-baseline/tokenizer.json"
+    if rel.startswith("scores/"):
+        return E / "receta/scores" / ("manifest-" + Path(rel).name)
+    return E / "receta" / rel
+
+
+checks = json.loads((E / "receta/checks.json").read_text())
 for rel in checks:
-    checks[rel] = sha_bytes((E / "kit" / rel).read_bytes())
-(E / "kit/checks.json").write_text(json.dumps(checks, indent=2) + "\n", encoding="utf-8")
+    checks[rel] = sha_bytes(fuente(rel).read_bytes())
+(E / "receta/checks.json").write_text(json.dumps(checks, indent=2) + "\n", encoding="utf-8")
 vr = (E / "verify_release.py").read_text()
 for cut in CUTS:
     vr, n = re.subn(rf'("{cut}": \("[0-9a-f]{{64}}",\n\s+")[0-9a-f]{{64}}(")', rf"\g<1>{pins[cut]}\g<2>", vr, count=1)
