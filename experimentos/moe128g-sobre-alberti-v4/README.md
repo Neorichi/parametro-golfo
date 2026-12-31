@@ -83,7 +83,17 @@ En ck_100, por lengua:
 
 E0 es el código y el comando de alberti-v4 sin tocar, con la misma semilla, en una H200. Este experimento corrió en una H200 NVL; las dos son Hopper. E0 queda a −1,0 mBPB de la cifra publicada, que se obtuvo en una B200. Por eso la comparación justa es contra E0: −3,9 mBPB en el corte final, y mejora en las cuatro lenguas y en los cinco cortes.
 
-Segunda semilla (102) del mismo experimento, en curso: 1,1811 / 1,0551 / 0,9965 en ck_010 / ck_025 / ck_050.
+Segunda semilla (102), con el mismo comando y otra H200 NVL:
+
+| Corte | semilla 101 (el envío) | semilla 102 | media | Δ media frente a E0 |
+|---|---:|---:|---:|---:|
+| ck_010 | 1,1797 | 1,1811 | 1,1804 | −1,7 mBPB |
+| ck_025 | 1,0541 | 1,0551 | 1,0546 | −4,0 mBPB |
+| ck_050 | 0,9970 | 0,9965 | 0,9968 | −4,4 mBPB |
+| ck_075 | 0,9665 | 0,9657 | 0,9661 | −4,0 mBPB |
+| **ck_100** | **0,9485** | **0,9475** | **0,9480** | **−4,4 mBPB** |
+
+Con la semilla 102, ck_100 por lengua da ES 0,8658, CA 0,9371, GL 0,9963 y EU 1,0722. La semilla del envío (101) se fijó antes de ver resultados; la 102 solo sirve para medir el ruido.
 
 Comprobaciones en la GPU:
 - `test_integrity_w7.py` de alberti-v4 pasa;
@@ -95,6 +105,7 @@ Sin EMA, ck_100 da 0,9491 (`ck_100_raw`, solo diagnóstico). El envío usa ck_10
 ## Notas
 
 - **Coste.** 1,57 horas de una H200 NVL, a 135.005 tokens/s de media (154.000 sin evaluaciones simultáneas), con 70,9 GB de VRAM máxima. Por esa cifra debería caber en una GPU de 80 GB con micro 32, aunque no lo he probado.
-- **Otras granularidades.** Con la misma semilla también se probó MoE-80 × 320 top-3, más expertos del mismo tamaño (+25 % de parámetros de expertos). No mejoró: 1,1815 / 1,0585 en ck_010 / ck_025 frente a 1,1821 / 1,0586 de E0, y se paró en ck_025. En estas dos pruebas ayudó partir los expertos, no tener más.
-- **Semillas.** Con la semilla 101, la diferencia frente a E0 es de 3,9 mBPB. Con cuatro semillas, el baseline denso varía con una desviación típica de 1,8 mBPB en ck_100 (PR #210). La semilla 102 dirá cuánto de la mejora es ruido.
+- **Otras granularidades.** Con la misma semilla también se probó MoE-80 × 320 top-3, más expertos del mismo tamaño (+25 % de parámetros de expertos). No mejoró: 1,1815 / 1,0585 en ck_010 / ck_025 frente a 1,1821 / 1,0586 de E0, y se paró en ck_025. También se probó partirlos en cuatro, MoE-256 × 80 top-12, con 11.742 pasos para no pasarse de cómputo. Dio 1,1886 / 1,0594 en ck_010 / ck_025, peor que este experimento (1,1797 / 1,0541), y también se paró en ck_025. En estas pruebas, lo que ayudó fue partir los expertos en dos, no tener más ni partirlos en cuatro.
+- **Semillas.** Con cuatro semillas, el baseline denso varía con una desviación típica de 1,8 mBPB en ck_100 (PR #210). Con esa cifra, la diferencia entre la media de dos semillas y una sola semilla de E0 tiene un error típico de 1,8 × √(1/2 + 1) ≈ 2,2 mBPB. La mejora medida, −4,4 mBPB, son unas 2 veces ese error. E0 tiene una sola semilla.
+- **Verificación.** `leaderboard/verificar.py --todos --codigo-revisado`, sobre los pesos publicados y en una H200 NVL con batch automático (28), reproduce las cinco puntuaciones declaradas a 4 decimales. También cuenta 714.823.921 parámetros en los pesos frente a 714.224.790 declarados: +0,084 %, dentro de la tolerancia del 0,1 %.
 - **Crédito.** Todo el modelo y el entrenador son de Iznardo (alberti-v4, Apache-2.0). Aquí solo cambia la forma del MoE.
