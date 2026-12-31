@@ -41,14 +41,14 @@ Los mismos rangos que la PR #246. moe128g-ns5 tiene los mismos pasos, lote y ord
 | ck_075 | todas (0–499.999) | 0–499.199 | 499.600–499.999 (400) |
 | ck_100 | todas (0–499.999) | 0–499.199 | 499.200–499.999 (800) |
 
-Las tablas solo dependen de las filas, no de la red, así que son las mismas que las de la PR #246. Se generaron dos veces, en la máquina de la GPU y en otra máquina: los 25 ficheros del juego S1 salen idénticos byte a byte. La caché de tokens sale de la revisión `afaac33` del dataset; su SHA-256 empieza por `ce1e58499758f00c` (`tokens.npy`, 500.000 × 1.001, uint16).
+Las tablas solo dependen de las filas, no de la red, así que son las mismas que las de la PR #246. Comprobado: los 25 búferes `ng_*` de cada uno de los cinco cortes son idénticos byte a byte a los de sus pesos publicados (`Pablosc528/minigolfo-moe128-memoria-s101`, revisión `e735b77`). `compara_tablas_246.py` lo comprueba bajando solo esos bytes, por rangos HTTP. Además, se generaron dos veces, en la máquina de la GPU y en otra máquina: los 25 ficheros del juego S1 salen idénticos byte a byte. La caché de tokens sale de la revisión `afaac33` del dataset; su SHA-256 empieza por `ce1e58499758f00c` (`tokens.npy`, 500.000 × 1.001, uint16).
 
 ## Cómputo
 
 Se declara lo mismo que en la PR #246, sobre la base de moe128g-ns5 (2,99101e17), que tiene los mismos N_act y D que moe128. Total: **2,99411e17 ≤ 3e17**.
 
 - Pasadas hacia delante sin gradiente de la red de cada corte sobre sus filas de ajuste: 2.050 filas × (2·65.164.310·1000 + 4·18·384·500.500) = 2,95541e14.
-- Ajuste de la compuerta: 6 × 4.744 parámetros × 2,05e6 tokens × 250 iteraciones = 1,45866e13.
+- Ajuste de la compuerta: 6 × 4.744 parámetros × 2,05e6 tokens × 250 iteraciones = 1,45878e13.
 - Tablas: hash, ordenación y recuento con enteros, sin operaciones de coma flotante.
 
 No hubo pruebas previas para elegir la variante: se aplicó tal cual la receta elegida en la PR #246. En el campo `tokens`, las 2.050 filas de ajuste cuentan como filas repetidas: 767.042.000 tokens y 267.042 filas repetidas. No se lee ninguna fila más allá de la 500.000.

@@ -30,3 +30,6 @@ Código nuevo de esta carpeta:
   que sale idéntico, byte a byte, al que se evaluó.
 - lm_eval_cap.py: lanza lm-eval con la memoria de la GPU acotada, para compartir la GPU con otro entrenamiento.
   No cambia el resultado.
+- pr149.py: la prueba de la PR #149 (causalidad, invariancia al lote y suma 1) en FP32 sobre un corte.
+- compara_tablas_246.py: comprueba que las tablas ng_* de cada corte son idénticas a las de los pesos publicados
+  de moe128-memoria.
