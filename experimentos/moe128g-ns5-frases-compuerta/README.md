@@ -7,6 +7,22 @@ Aplica la receta de **frases-compuerta-s101** de CalvoSeko ([PR #283](https://gi
 
 Base: #287
 
+## Relación con la #294/#295 (VictorUceda)
+
+Este experimento se prerregistró a las 20:35 UTC y corrió desde las 20:41 en una RTX 4090. Mientras tanto, a las 21:33, VictorUceda publicó en la [#295](https://github.com/cervanteslabs/parametro-golfo/pull/295) la misma combinación (la receta de la #284 sobre la #287), con una diferencia: usa la compuerta de la #284 tal cual, sin reajustarla.
+
+| Corte | #295 (compuerta de la #284) | Aquí (compuerta reajustada) | Δ (mBPB) |
+|---|---:|---:|---:|
+| ck_010 | 1,171922 | 1,171922 | 0,000 |
+| ck_025 | 1,045259 | 1,045259 | 0,000 |
+| ck_050 | 0,986367 | 0,986351 | −0,016 |
+| ck_075 | 0,955900 | 0,955918 | +0,018 |
+| ck_100 | 0,938196 | 0,938205 | +0,009 |
+
+- **ck_010 y ck_025 (regla fija):** coinciden a 6 decimales, aunque la #295 examina con lote 1 y aquí con lote 2.
+- **ck_050 a ck_100:** la compuerta reajustada se aparta hasta 0,21 de la heredada, pero el BPB cambia menos de 0,02 mBPB, en los dos sentidos. La compuerta se transfiere entre redes de la misma arquitectura.
+- **Qué es este experimento:** una reproducción independiente de la #295. No se abre PR de envío, porque la #295 llegó antes y su BPB es igual o mejor.
+
 ## Resultados
 
 BPB del examen común (lm-eval 0.4.13, FP32, `prefix_token_id=1`, lote 2), con los 600 documentos en cada corte. La base es la [#287](https://github.com/cervanteslabs/parametro-golfo/pull/287).
