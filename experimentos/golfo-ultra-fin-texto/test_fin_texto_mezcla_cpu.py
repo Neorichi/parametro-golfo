@@ -1,26 +1,15 @@
-"""Prueba en CPU del envoltorio con mezcla (E7+M), con un GolfoUltra de juguete propio (no el código del autor).
-Carga real por AutoModelForCausalLM + trust_remote_code, con import relativo, como en lm-eval; el corte del 75 % se
-carga desde ck_100/prev. Comprueba: α = 0 da E7 exacto; E7+M frente a la cuenta en float64; futuro 0,0; pérdida.
-
-Uso: python test_fin_texto_mezcla_cpu.py CARPETA_CON_modeling_fin_texto.py
-"""
-import importlib
-import json
-import math
-import os
-import shutil
-import sys
-import tempfile
+"""Prueba en CPU de E7+M con un GolfoUltra de juguete (código propio, no el del autor): carga real por
+AutoModelForCausalLM + trust_remote_code con imports relativos en cadena (mezcla -> fin_texto -> golfo_ultra ->
+configuration), carpeta plana con prev__model.safetensors y config del ck_075 incrustado, y la descarga parcial de
+leaderboard/verificar.py (solo config.json, *.safetensors* y *.py).
+Uso: python -I test_mezcla_cpu.py DIR_CON_modeling_fin_texto.py DIR_CON_modeling_fin_texto_mezcla.py"""
+import fnmatch, hashlib, json, math, os, shutil, sys, tempfile
 from pathlib import Path
-
 import torch
 
-MODULO = Path(sys.argv[1]) / "modeling_fin_texto_mezcla.py"
-tmp = Path(tempfile.mkdtemp())
-ck = tmp / "ck_100"
-ck.mkdir()
-os.environ["HF_MODULES_CACHE"] = str(tmp / "mods")
-CONF = '''
+E7DIR, E7MDIR = Path(sys.argv[1]), Path(sys.argv[2])
+tmp = Path(tempfile.mkdtemp()); os.environ["HF_MODULES_CACHE"] = str(tmp / "mods")
+CFG = '''
 from transformers import PretrainedConfig
 class GolfoUltraConfig(PretrainedConfig):
     model_type = "golfo_ultra"
@@ -28,7 +17,7 @@ class GolfoUltraConfig(PretrainedConfig):
         self.vocab_size = vocab_size; self.hidden_size = hidden_size
         super().__init__(**kwargs)
 '''
-MODEL = '''
+MOD = '''
 import torch, torch.nn.functional as F
 from torch import nn
 from transformers import PreTrainedModel
@@ -41,13 +30,10 @@ class GolfoUltraForCausalLM(PreTrainedModel):
     base_model_prefix = "golfo_ultra"
     def __init__(self, config):
         super().__init__(config)
-        self.emb = nn.Embedding(config.vocab_size, config.hidden_size)
+        self.embed_tokens = nn.Embedding(config.vocab_size, config.hidden_size)
         self.head = nn.Linear(config.hidden_size, config.vocab_size)
-    @classmethod
-    def from_pretrained(cls, *args, **kwargs):
-        return super().from_pretrained(*args, **kwargs)
     def forward(self, input_ids, attention_mask=None, labels=None, **kwargs):
-        h = self.emb(input_ids).cumsum(1) / torch.arange(1, input_ids.size(1) + 1).unsqueeze(-1)  # causal
+        h = self.embed_tokens(input_ids).cumsum(1) / torch.arange(1, input_ids.size(1) + 1).unsqueeze(-1)
         logits = self.head(h).log_softmax(-1)
         logits[..., 1] = logits[..., 1] + 2.0
         logits = logits - logits.logsumexp(-1, keepdim=True)
@@ -55,68 +41,69 @@ class GolfoUltraForCausalLM(PreTrainedModel):
         return GolfoUltraOutput(loss=loss, logits=logits)
 GolfoUltraForCausalLM.register_for_auto_class("AutoModelForCausalLM")
 '''
-AUTO = {"AutoConfig": "configuration_golfo_ultra.GolfoUltraConfig",
-        "AutoModelForCausalLM": "modeling_golfo_ultra.GolfoUltraForCausalLM"}
-for d in (ck, ck / "prev"):
-    d.mkdir(exist_ok=True)
-    (d / "configuration_golfo_ultra.py").write_text(CONF)
-    (d / "modeling_golfo_ultra.py").write_text(MODEL)
-shutil.copy(MODULO, ck / "modeling_fin_texto_mezcla.py")
-sys.path.insert(0, str(tmp))  # solo para construir los juguetes y guardar sus pesos
-cfgmod = importlib.import_module("ck_100.configuration_golfo_ultra")
-modmod = importlib.import_module("ck_100.modeling_golfo_ultra")
-for d, semilla in ((ck, 0), (ck / "prev", 1)):
-    torch.manual_seed(semilla)
-    toy = modmod.GolfoUltraForCausalLM(cfgmod.GolfoUltraConfig())
-    w = tmp / f"w{semilla}"
-    toy.save_pretrained(w)
-    shutil.copy(w / "model.safetensors", d / "model.safetensors")
-    base_cfg = dict(json.loads((w / "config.json").read_text()), auto_map=AUTO)
-    (d / "config.json").write_text(json.dumps(base_cfg))
+def paquete(d):
+    d.mkdir(parents=True); (d / "configuration_golfo_ultra.py").write_text(CFG); (d / "modeling_golfo_ultra.py").write_text(MOD)
+src = tmp / "src" / "ck_toy"; paquete(src)
+sys.path.insert(0, str(tmp / "src"))
+import importlib
+cm = importlib.import_module("ck_toy.configuration_golfo_ultra"); mm = importlib.import_module("ck_toy.modeling_golfo_ultra")
+pesos = {}
+for nombre, semilla in (("ck_100", 0), ("ck_075", 1)):
+    torch.manual_seed(semilla); m = mm.GolfoUltraForCausalLM(cm.GolfoUltraConfig()); w = tmp / ("w_" + nombre); m.save_pretrained(w)
+    c = json.loads((w / "config.json").read_text())
+    c["auto_map"] = {"AutoConfig": "configuration_golfo_ultra.GolfoUltraConfig", "AutoModelForCausalLM": "modeling_golfo_ultra.GolfoUltraForCausalLM"}
+    pesos[nombre] = (w / "model.safetensors", c)
+def carpeta(raiz, nombre, cfg, extra=()):
+    d = raiz / nombre; paquete(d)
+    os.symlink(pesos["ck_075" if nombre.startswith("ck_075") else "ck_100"][0], d / "model.safetensors")
+    for a, b in extra: (d / a).symlink_to(b) if isinstance(b, Path) and b.suffix == ".safetensors" else shutil.copy(b, d / a)
+    (d / "config.json").write_text(json.dumps(cfg)); return d
 from transformers import AutoModelForCausalLM
-
-base_cfg = json.loads((ck / "config.json").read_text())
-
-
-def carga(carpeta, extra, envoltorio):
-    c = dict(base_cfg, **extra)
-    if envoltorio:
-        c["auto_map"] = dict(AUTO, AutoModelForCausalLM="modeling_fin_texto_mezcla.GolfoUltraFinTextoMezcla")
-    (carpeta / "config.json").write_text(json.dumps(c))
-    return AutoModelForCausalLM.from_pretrained(str(carpeta), trust_remote_code=True, dtype=torch.float32).eval()
-
-
-L = math.log(256)
-pub075 = AutoModelForCausalLM.from_pretrained(str(ck / "prev"), trust_remote_code=True, dtype=torch.float32).eval()
-pub = carga(ck, {}, False)
-e7 = carga(ck, {"e7_pen_especiales": L}, True)
-e7m0 = carga(ck, {"e7_pen_especiales": L, "e7_mezcla_prev": 0.0}, True)
-e7m = carga(ck, {"e7_pen_especiales": L, "e7_mezcla_prev": 0.05}, True)
-assert type(e7m).__name__ == "GolfoUltraFinTextoMezcla" and hasattr(e7m, "prev075") and not hasattr(e7, "prev075")
-g = torch.Generator().manual_seed(123)
-x = torch.randint(2, 64, (2, 50), generator=g)
+def carga(d, cache):
+    # En la prueba, un nombre de carpeta distinto por variante evita colisiones en transformers_modules; en GPU se usa
+    # además un proceso y un HF_MODULES_CACHE por variante.
+    return AutoModelForCausalLM.from_pretrained(str(d), trust_remote_code=True, dtype=torch.float32).eval()
+c100, c075 = pesos["ck_100"][1], pesos["ck_075"][1]
+pub100 = carga(carpeta(tmp / "pub", "ck_100_pub", c100), "m_pub")
+pub075 = carga(carpeta(tmp / "pub", "ck_075_pub", c075), "m_pub075")
+def cfg_e7(**k):
+    c = dict(c100, **k); c["auto_map"] = dict(c100["auto_map"]); return c
+e7cfg = cfg_e7(e7_pen_especiales=math.log(256)); e7cfg["auto_map"]["AutoModelForCausalLM"] = "modeling_fin_texto.GolfoUltraFinTexto"
+e7 = carga(carpeta(tmp / "e7", "ck_100_e7", e7cfg, [("modeling_fin_texto.py", E7DIR / "modeling_fin_texto.py")]), "m_e7")
+def e7m_dir(raiz, alpha, nombre):
+    c = cfg_e7(e7_pen_especiales=math.log(256), e7_mezcla_prev=alpha, e7_prev_config=c075)
+    c["auto_map"]["AutoModelForCausalLM"] = "modeling_fin_texto_mezcla.GolfoUltraFinTextoMezcla"
+    return carpeta(raiz, nombre, c, [("modeling_fin_texto.py", E7DIR / "modeling_fin_texto.py"),
+                                       ("modeling_fin_texto_mezcla.py", E7MDIR / "modeling_fin_texto_mezcla.py"),
+                                       ("prev__model.safetensors", pesos["ck_075"][0])])
+m0 = carga(e7m_dir(tmp / "e7m0", 0.0, "ck_100_e7m0"), "m_e7m0")
+dm = e7m_dir(tmp / "e7m", 0.05, "ck_100_e7m"); m5 = carga(dm, "m_e7m")
+# descarga parcial como verificar.py: config.json, *.safetensors* y *.py
+ver = tmp / "ver" / "ck_100_ver"; ver.mkdir(parents=True)
+for f in dm.iterdir():
+    rel = "ck_100/" + f.name  # patrones de verificar.py sobre la ruta del Hub
+    if any(fnmatch.fnmatch(rel, p) for p in ("ck_100/config.json", "ck_100/*.safetensors*", "ck_100/*.py")):
+        shutil.copy(f.resolve(), ver / f.name)
+mv = carga(ver, "m_ver")
+g = torch.Generator().manual_seed(123); x = torch.randint(2, 64, (3, 40), generator=g)
 with torch.no_grad():
-    lp100, lp075 = pub(x).logits.double(), pub075(x).logits.double()
-    a, a0, b = e7(x).logits, e7m0(x).logits, e7m(x).logits
-    ref = torch.logaddexp(lp100 + math.log(0.95), lp075 + math.log(0.05))
-    ref = ref - ref.logsumexp(-1, keepdim=True)
-    ref[..., :2] -= L
-    ref = ref - ref.logsumexp(-1, keepdim=True)
-    xf = x.clone()
-    xf[:, 25:] = torch.randint(2, 64, (2, 25), generator=g)
-    fut = (e7m(xf).logits[:, :25] - b[:, :25]).abs().max().item()
-    loss = e7m(x, labels=x).loss.item()
-y = x[:, 1:, None]
-res = {"alfa0_contra_e7": (a0 - a).abs().max().item(),
-       "mezcla_vs_float64_p": (b.double().exp() - ref.exp()).abs().max().item(),
-       "mezcla_vs_float64_logp": (b.double() - ref).abs().max().item(),
-       "logsumexp": b.logsumexp(-1).abs().max().item(), "futuro": fut,
-       "loss_coherente": abs(loss + b[:, :-1].gather(-1, y).mean().item()),
-       "prev_distinto_de_100": (lp075 - lp100).abs().max().item()}
-ok = (res["alfa0_contra_e7"] == 0.0 and res["mezcla_vs_float64_p"] <= 1e-6 and res["mezcla_vs_float64_logp"] <= 1e-5
-      and res["logsumexp"] <= 1e-5 and res["futuro"] == 0.0 and res["loss_coherente"] < 1e-5
-      and res["prev_distinto_de_100"] > 0.1)
-print(json.dumps(res, indent=1))
-print("TODO_OK" if ok else "FALLO")
-shutil.rmtree(tmp)
-sys.exit(0 if ok else 1)
+    l100, l075, le7, l0, l5, lv = (m(x).logits for m in (pub100, pub075, e7, m0, m5, mv))
+    ref = torch.logaddexp(l100.double() + math.log(0.95), l075.double() + math.log(0.05)); ref = ref - ref.logsumexp(-1, keepdim=True)
+    ref[..., :2] -= math.log(256); ref = ref - ref.logsumexp(-1, keepdim=True)
+    xf = x.clone(); xf[:, 20:] = torch.randint(2, 64, (3, 20), generator=g)
+    fut = (m5(xf).logits[:, :20] - l5[:, :20]).abs().max().item(); lote = (m5(x[:1]).logits - l5[:1]).abs().max().item()
+    loss = m5(x, labels=x).loss.item(); nll = -l5[:, :-1].gather(-1, x[:, 1:, None]).mean().item()
+cargado = next(p for p in (tmp / "mods").rglob("modeling_fin_texto_mezcla.py") if "ck_100_e7m" in str(p) and "e7m0" not in str(p))
+res = {"clases": [type(m).__name__ for m in (pub100, pub075, e7, m0, m5, mv)],
+       "prev_submodulo": "prev075" in m5._modules and "prev075" not in m0._modules,
+       "alpha0_vs_e7": (l0 - le7).abs().max().item(),
+       "e7m_vs_float64_p": (l5.double().exp() - ref.exp()).abs().max().item(),
+       "e7m_vs_float64_logp": (l5.double() - ref).abs().max().item(),
+       "logsumexp": l5.logsumexp(-1).abs().max().item(), "futuro": fut, "lote": lote,
+       "descarga_verificar_vs_local": (lv - l5).abs().max().item(), "loss_coherente": abs(loss - nll),
+       "sha_modulo_cargado_igual": hashlib.sha256(cargado.read_bytes()).hexdigest() == hashlib.sha256((E7MDIR / "modeling_fin_texto_mezcla.py").read_bytes()).hexdigest(),
+       "mezcla_cambia_salida": (l5 - le7).abs().max().item()}
+ok = (res["prev_submodulo"] and res["alpha0_vs_e7"] == 0.0 and res["e7m_vs_float64_p"] <= 1e-6 and res["e7m_vs_float64_logp"] <= 1e-5
+      and res["logsumexp"] <= 1e-5 and res["futuro"] == 0.0 and res["lote"] <= 1e-6 and res["descarga_verificar_vs_local"] == 0.0
+      and res["loss_coherente"] < 1e-5 and res["sha_modulo_cargado_igual"] and res["mezcla_cambia_salida"] > 1e-3)
+print(json.dumps(res, indent=1)); print("TODO_OK" if ok else "FALLO"); shutil.rmtree(tmp); sys.exit(0 if ok else 1)

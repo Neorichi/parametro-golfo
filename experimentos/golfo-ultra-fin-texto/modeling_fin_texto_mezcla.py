@@ -1,54 +1,67 @@
 # Copyright 2027 Neorichi. Licencia: Apache-2.0.
-# Envoltorio de GolfoUltraForCausalLM (ikergarcia1996, #334/#335, Apache-2.0). modeling_golfo_ultra.py y
-# configuration_golfo_ultra.py se usan sin cambios, byte a byte como en Iker/golfo-ultra-v8-posthoc-s101@0605821d.
-# La penalización finita de log(256) a los dos símbolos especiales es la de la #325 (FranciscoAndreo,
-# lectura.py:113-116, «We model continuation inside a text»). La mezcla 0,95/0,05 con el corte del 75 % es la de
-# llull-v6 (Greg3001, #329).
-"""La salida modela la continuación dentro de un texto.
+# E7+M: E7 (modeling_fin_texto.py, sin cambios) con la mezcla 0,95/0,05 con el ck_075 publicado de GolfoUltra v8
+# (ikergarcia1996, #334/#335). La mezcla con el corte anterior es la de llull-v6 (Greg3001, #329; idea de CalvoSeko,
+# #288/#289). modeling_golfo_ultra.py y configuration_golfo_ultra.py se usan sin cambios.
+"""La salida modela la continuación dentro de un texto, con la mezcla de llull-v6.
 
-Tras la tubería completa de GolfoUltra (red, n-gramas, frases, BPE y mezcla de 6 rutas):
-- si ``config.e7_mezcla_prev`` = α > 0, mezcla en probabilidad (1 − α)·p100 + α·p075, donde p075 es la salida
-  publicada del corte del 75 %, cargada tal cual desde la subcarpeta ``config.e7_prev_dir`` (por defecto ``prev``);
-- después resta ``config.e7_pen_especiales`` nats a <bos> (id 0) y <eos> (id 1) y renormaliza.
-Sin las claves, o con 0, llama al forward publicado tal cual. No añade parámetros entrenables ni lee datos propios.
+En cada posición: log p = log(0,95·p100 + 0,05·p075), renormalizada; después ln 256 a <bos>/<eos> (ids 0 y 1) y
+renormalización, como en E7. p100 es la salida publicada de ck_100 (6 rutas) y p075 la del ck_075 publicado tal cual
+(su config, su ruta única y sus compuertas).
+
+Carpeta plana, como la de la #329, para que leaderboard/verificar.py la descargue entera (solo baja config.json,
+*.safetensors* y *.py): el ck_075 va como prev__model.safetensors, byte a byte, y su config.json va dentro del nuestro,
+en e7_prev_config. Sin la clave e7_mezcla_prev, o con 0, el modelo es E7 exacto.
 """
+import json
 import math
 import os
+import tempfile
 
 import torch
 import torch.nn.functional as F
 
+from .modeling_fin_texto import GolfoUltraFinTexto
 from .modeling_golfo_ultra import GolfoUltraForCausalLM, GolfoUltraOutput
 
+PREFIJO = "prev__"
 N_ESPECIALES = 2  # ids 0 (<bos>) y 1 (<eos>) del tokenizador oficial
 
 
-class GolfoUltraFinTextoMezcla(GolfoUltraForCausalLM):
+def _prepara_prev(raiz, cfg_prev):
+    """Carpeta temporal con la forma del ck_075 publicado: enlace al safetensors y su config.json."""
+    origen = os.path.join(raiz, PREFIJO + "model.safetensors")
+    if not os.path.isfile(origen):
+        raise FileNotFoundError(f"falta {origen}: E7+M necesita la carpeta local completa de ck_100")
+    tmp = tempfile.mkdtemp(prefix="e7m_prev_")
+    os.symlink(os.path.abspath(origen), os.path.join(tmp, "model.safetensors"))
+    with open(os.path.join(tmp, "config.json"), "w", encoding="utf-8") as fh:
+        json.dump(cfg_prev, fh)
+    return tmp
+
+
+class GolfoUltraFinTextoMezcla(GolfoUltraFinTexto):
     @classmethod
     def from_pretrained(cls, pretrained_model_name_or_path, *args, **kwargs):
-        loaded = super().from_pretrained(pretrained_model_name_or_path, *args, **kwargs)
-        model = loaded[0] if isinstance(loaded, tuple) else loaded
-        if float(getattr(model.config, "e7_mezcla_prev", 0.0) or 0.0) > 0.0:
-            ruta = os.path.join(str(pretrained_model_name_or_path), getattr(model.config, "e7_prev_dir", "prev"))
-            kw = {k: kwargs[k] for k in ("dtype", "torch_dtype", "device_map") if k in kwargs}
-            prev = GolfoUltraForCausalLM.from_pretrained(ruta, **kw)
-            prev = prev[0] if isinstance(prev, tuple) else prev
-            model.prev075 = prev.to(next(model.parameters()).device).eval()
-        return loaded
+        cargado = super().from_pretrained(pretrained_model_name_or_path, *args, **kwargs)
+        modelo = cargado[0] if isinstance(cargado, tuple) else cargado
+        if float(getattr(modelo.config, "e7_mezcla_prev", 0.0) or 0.0) > 0.0:
+            ruta = _prepara_prev(str(pretrained_model_name_or_path), modelo.config.e7_prev_config)
+            prev = GolfoUltraForCausalLM.from_pretrained(ruta, dtype=torch.float32).eval()
+            # Submódulo: .to()/.cuda() de lm-eval lo mueven con el resto. Su _apply propio deja sus tablas en la CPU
+            # en las tarjetas de menos de 40e9 B, igual que en el ck_075 publicado.
+            modelo.prev075 = prev
+            prev.to(modelo.embed_tokens.weight.device)
+        return cargado
 
     def forward(self, input_ids, attention_mask=None, labels=None, **kwargs):
+        a = float(getattr(self.config, "e7_mezcla_prev", 0.0) or 0.0)
+        if a <= 0.0:
+            return super().forward(input_ids, attention_mask, labels, **kwargs)  # E7 exacto
+        lp = GolfoUltraForCausalLM.forward(self, input_ids, attention_mask, None, **kwargs).logits  # ck_100 publicado
+        lq = self.prev075(input_ids).logits.to(lp.device)                                          # ck_075 publicado
+        lp = torch.logaddexp(lp + math.log1p(-a), lq + math.log(a))
+        lp = lp - lp.logsumexp(-1, keepdim=True)
         pen = float(getattr(self.config, "e7_pen_especiales", 0.0) or 0.0)
-        alfa = float(getattr(self.config, "e7_mezcla_prev", 0.0) or 0.0)
-        if pen <= 0.0 and alfa <= 0.0:
-            return super().forward(input_ids, attention_mask, labels, **kwargs)  # salida publicada
-        lp = super().forward(input_ids, attention_mask, None, **kwargs).logits
-        if alfa > 0.0:
-            prev = self.prev075
-            if next(prev.parameters()).device != input_ids.device:
-                prev.to(input_ids.device)
-            lp075 = prev(input_ids).logits  # salida publicada del corte del 75 %
-            lp = torch.logaddexp(lp + math.log1p(-alfa), lp075.to(lp.dtype) + math.log(alfa))
-            lp = lp - lp.logsumexp(-1, keepdim=True)
         if pen > 0.0:
             d = torch.zeros(lp.size(-1), device=lp.device, dtype=lp.dtype)
             d[:N_ESPECIALES] = pen

@@ -1,6 +1,6 @@
 #!/bin/bash
-# E7+M (golfo-ultra-fin-texto, eslabón 2): 0,95·p100 + 0,05·p075 con el ck_075 publicado tal cual en ck_100/prev/,
-# y después ln 256 a <bos>/<eos>. Sigue preregistro_e7.md y su enmienda 1. Solo corre si E7 cumplió su regla
+# E7+M (golfo-ultra-fin-texto, eslabón 2): 0,95·p100 + 0,05·p075 con el ck_075 publicado tal cual (carpeta plana:
+# prev__model.safetensors y e7_prev_config), y después ln 256 a <bos>/<eos>. Sigue preregistro_e7.md y sus enmiendas 1 y 2. Solo corre si E7 cumplió su regla
 # (REGLA_CUMPLIDA en el log de E7), en la misma GPU y con el mismo entorno, después del examen de E7:
 #   descarga de ck_075 → variantes → sonda (su lote; si difiere del de E7, se declara) → FLOPs y cuentas →
 #   identidad (α = 0 frente a E7; rama frente a float64) → PR #149 → el único examen de E7+M → regla.
@@ -26,14 +26,13 @@ fi
 echo "DESCARGA075_OK $(tail -1 $W/descarga075.log)"
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1
 
-# 2) Variantes: e7m (α = 0,05) y e7m0 (α = 0), con ck_075 en prev/.
+# 2) Variantes: e7m (α = 0,05) y e7m0 (α = 0), en carpeta plana.
 for v in e7m e7m0; do
-  python $C/empaqueta_e7m.py $W/base/ck_100 $W/base/ck_075 $W/var/$v/ck_100 $C/modeling_fin_texto_mezcla.py $v \
+  python $C/empaqueta_e7m.py $W/base/ck_100 $W/base/ck_075 $W/var/$v/ck_100 $C $v \
     || { echo FALLO_EMPAQUETA; exit 1; }
 done
-( cd $W/var/e7m/ck_100 && sha256sum config.json modeling_fin_texto_mezcla.py modeling_golfo_ultra.py \
-    configuration_golfo_ultra.py prev/config.json prev/modeling_golfo_ultra.py prev/configuration_golfo_ultra.py \
-    > $W/sha256_e7m_ck100.txt )
+( cd $W/var/e7m/ck_100 && sha256sum config.json modeling_fin_texto_mezcla.py modeling_fin_texto.py \
+    modeling_golfo_ultra.py configuration_golfo_ultra.py > $W/sha256_e7m_ck100.txt )
 echo "VARIANTES_OK $(tr '\n' ' ' < $W/sha256_e7m_ck100.txt | cut -c1-400)"
 [ "${HASTA:-todo}" = preparar ] && { echo "PREPARADO $(date -u +%FT%TZ)"; exit 0; }
 
