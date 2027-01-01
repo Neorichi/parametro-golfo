@@ -21,7 +21,7 @@ Este experimento se prerregistró a las 20:35 UTC y corrió desde las 20:41 en u
 
 - **ck_010 y ck_025 (regla fija):** coinciden a 6 decimales, aunque la #295 examina con lote 1 y aquí con lote 2.
 - **ck_050 a ck_100:** la compuerta reajustada se aparta hasta 0,21 de la heredada, pero el BPB cambia menos de 0,02 mBPB, en los dos sentidos. La compuerta se transfiere entre redes de la misma arquitectura.
-- **Qué es este experimento:** una reproducción independiente de la #295. No se abre PR de envío, porque la #295 llegó antes y su BPB es igual o mejor.
+- **Qué es este experimento:** una reproducción independiente de la #295, con la compuerta reajustada. Su envío formal va en su propia PR (`leaderboard/envios/2026-S53/moe128g-ns5-frases-compuerta/`), como pide `AGENTS.md` a toda PR que publique resultados de Minigolfo.
 
 ## Resultados
 
@@ -72,7 +72,7 @@ Se hicieron sin gradiente, en filas de entreno o tokens aleatorios, nunca en el 
 
 | Fichero | Qué es |
 |---|---|
-| `receta/` | El kit de la #284, montado con su `assemble.py` y adaptado con `adaptar_kit.py` y `fijar_compuerta.py`. Lleva `rebuild.py`, `prefix_index.py`, `prefix_bpe.py`, la configuración, el código de modelo evaluado y los hashes de cada corte. Como en la #283, los manifiestos van en `scores/manifest-ck_NNN.json` y el tokenizador se toma del repo, porque el leaderboard toma cualquier `ck_NNN.json` como resultado de lm-eval. |
+| `receta/` | El kit de la #284, montado con su `assemble.py` y adaptado con `adaptar_kit.py` y `fijar_compuerta.py`. Lleva `rebuild.py`, `prefix_index.py`, `prefix_bpe.py`, la configuración, el código de modelo evaluado y los hashes de cada corte. Como en la #283, los manifiestos van en `scores/manifest-ck_NNN.json` y el tokenizador se toma del repo, porque el leaderboard toma cualquier `ck_NNN.json` como resultado de lm-eval. `receta/README.md` es el de CalvoSeko sin cambios y describe su exportación (0,940893, sobre la red de la #267); aquí `rebuild.py` descarga nuestra red (revisión `762ded1`) y el resultado es 0,938205. |
 | `montar_kit.py` | Monta el kit desde `receta/` y lo verifica (adaptado de `assemble.py` de CalvoSeko, sin descargas) |
 | `fit_gate.py`, `gate.py`, `prepare_hub.py` | De CalvoSeko, byte a byte |
 | `verify_release.py` | De CalvoSeko, con la tabla PINS de nuestras exportaciones |
