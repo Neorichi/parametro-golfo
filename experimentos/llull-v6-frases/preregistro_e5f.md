@@ -59,3 +59,10 @@ Pasan o no, y no ajustan nada. Si una falla por un error de código, se arregla 
 
 - El archivo de frases largas de Marea («Marea Larga») ya recupera las apariciones por encima del tope de 128. Sobre V8, eso era casi todo lo que aportaban las frases en exclusiva, así que la ganancia puede ser mínima.
 - FranciscoAndreo dice que eligió la base entre 15 candidatos completos. Si los mantenedores la excluyen, E5F cae con ella.
+
+## Cambio (2027-01-01T13:57:45Z, antes de conocer `e3_1p`, `x1` o cualquier examen de E5F)
+
+- **Qué cambia:** antes de E5F se examina **x0' = la #329 tal cual**, en el mismo entorno, como control.
+- **Nueva regla de envío:** E5F se envía solo si **E5F < min(0,933871; x0')**.
+- **Por qué:** la ganancia esperada es del orden de 0,01 mBPB, igual que una diferencia de entorno. Sin el control, una diferencia así podría dar por buena una ganancia que no existe.
+- **Qué no cambia:** la receta, la regla de activación, las comprobaciones y las cuentas.
