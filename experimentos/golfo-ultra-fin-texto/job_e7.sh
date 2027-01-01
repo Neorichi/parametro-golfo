@@ -47,6 +47,17 @@ echo "VARIANTES_OK $(tr '\n' ' ' < $W/sha256_e7_ck100.txt | cut -c1-300)"
 [ "${HASTA:-todo}" = preparar ] && { echo "PREPARADO $(date -u +%FT%TZ)"; exit 0; }
 
 enG() { CUDA_VISIBLE_DEVICES=$G HF_MODULES_CACHE=$W/mod/$1 "${@:2}"; }
+huella() {  # puerta 1: cada .py que de verdad cargó un proceso ($1 = su caché de módulos) es el de su variante ($2)
+  local n=0 f g
+  for f in $2/*.py; do
+    for g in $(find $1 -path '*transformers_modules*' -name "$(basename $f)"); do
+      [ "$(sha256sum < $g)" = "$(sha256sum < $f)" ] || { echo "FALLO_HUELLA_MODULO $g"; return 1; }
+      n=$((n+1))
+    done
+  done
+  [ $n -ge 2 ] || { echo "FALLO_HUELLA_MODULO sin copias en $1"; return 1; }
+  echo "HUELLA_MODULO_OK $(basename $1) $n"
+}
 
 # 3) Sonda de memoria: fija el lote de x0 y de e7.
 if [ ! -f $W/sonda_e7.json ]; then
@@ -76,6 +87,8 @@ if [ ! -f $W/identidad.txt ]; then
   || { echo "FALLO_IDENTIDAD $(tail -3 $W/identidad.log | tr '\n' ' ' | cut -c1-300) $(cut -c1-600 $W/identidad.tmp 2>/dev/null)"; exit 1; }
 fi
 echo "IDENTIDAD_OK $(cat $W/identidad.txt)"
+huella $W/mod/id_pub $W/base/ck_100 && huella $W/mod/id_apagado $W/var/apagado/ck_100 \
+  && huella $W/mod/id_e7 $W/var/e7/ck_100 || exit 1
 
 # 6) PR #149 sobre e7 y sobre el publicado, en la misma prueba.
 [ -f $W/pr149_e7.json ] || enG pr149_e7 python $C/pr149.py $W/var/e7/ck_100 $W/pr149_e7.json > $W/pr149.log 2>&1
@@ -97,6 +110,7 @@ examen() {  # $1 = nombre, $2 = directorio del corte
   local res; res=$(find $dst -name 'results_*.json' | head -1)
   ( cd $EVAL && python evals/bpb_heldout/tools/bpb_ponderado.py "$res" ) > $dst/BPB.tmp 2>&1 && mv $dst/BPB.tmp $dst/BPB.txt \
     && echo "EXAMEN_OK $1 $(date -u +%FT%TZ)"
+  huella $W/mod/ex_$1 $2
 }
 pond() { python -c "import json,glob;r=json.load(open(glob.glob('$W/eval/$1/**/results_*.json',recursive=True)[0]))['results'];b={l:r[f'spanislm_bpb_{l}']['bits_per_byte,none'] for l in ('es','ca','gl','eu')};print(repr(0.4*b['es']+0.2*(b['ca']+b['gl']+b['eu'])))"; }
 
