@@ -46,7 +46,9 @@ Sea q la probabilidad conjunta de `<bos>` y `<eos>` en una posición. Tras la pe
 
 La tarea del examen es `loglikelihood_rolling` con `doc_to_target "{{text}}"`, así que nunca se puntúa un `<eos>` final. Además, un análisis previo sin modelo tokenizó los 600 textos como lo hace lm-eval:
 - 0 objetivos con id ≤ 1 entre 1.291.570;
-- ventanas 363/409/364/434, igual que las oficiales.
+- ventanas 363/409/364/434 por lengua.
+
+Lo recoge el prerregistro (líneas 38-41), y se reproduce con el tokenizador oficial y el ventaneo de lm-eval 0.4.13.
 
 Por eso, salvo el ruido de FP32, la penalización sola no sube el BPB de ninguna lengua. Esa lectura del examen está declarada en el prerregistro y no decidió nada.
 
@@ -64,6 +66,8 @@ Solo cambia `ck_100`. Sus pesos, tablas, tokenizador y los dos `.py` del autor s
   - Con `e7_mezcla_prev` = 0 reproduce su eslabón sin mezcla, salvo el ruido de FP32.
 - **`config.json`:** el de la base, con `auto_map.AutoModelForCausalLM` y `architectures` apuntando al módulo nuevo, `e7_pen_especiales` = ln 256 = 5,545177444479562 y `e7_receta`. En las `-m` se añaden también `e7_mezcla_prev` = 0,05 y `e7_prev_config`.
 
+En Hugging Face, la raíz de cada revisión lleva además nuestra ficha (`README.md`) y un NOTICE; no cambian la salida.
+
 **SHA-256** de los ficheros de `ck_100`, tomados de cada variante examinada:
 
 - [golfo-ultra-fin-texto](sha256_e7_ck100.txt): `config.json` `83831c69…`; `modeling_fin_texto.py` `965e0790…`; `modeling_golfo_ultra.py` `ad9a287f…`; `configuration_golfo_ultra.py` `e784cec4…`.
@@ -74,14 +78,14 @@ Solo cambia `ck_100`. Sus pesos, tablas, tokenizador y los dos `.py` del autor s
 Todas sobre `ck_100`, con tokens sintéticos `randint(2, 16384)` y antes del examen de cada configuración:
 
 **golfo-ultra-fin-texto** ([identidad](identidad_e7.json), [PR #149](pr149_e7.json), [sonda](sonda_e7.json)):
-- módulo apagado frente a la base: 1,9e−6 en log-p y 4,2e−9 en p, el mismo ruido que la base contra sí misma (1,9e−6 en log-p);
+- módulo apagado frente a la base: 1,9e−6 en log-p y 4,2e−9 en p, el mismo ruido que la base contra sí misma (1,9e−6 en log-p). No sale 0,0 exacto, así que pasa por la vía de respaldo del prerregistro: como mucho 4 veces ese ruido, ≤ 1e-5 en log-p y ≤ 1e-6 en p;
 - dominancia: la ganancia mínima de un objetivo es 0,0 nats, así que ninguno baja;
 - rama frente a la misma cuenta en float64: 1,5e−7 en p, 2,3e−6 en log-p y |logsumexp| 4,8e−7;
 - PR #149: futuro 0,0 y lote 9,5e−6 (0,0 y 9,5e−6 en la base); logsumexp 4,8e−7;
 - sonda de memoria: lote 4, pico 16,7 GiB.
 
 **golfo-ultra-fin-texto-m** ([identidad](identidad_e7m.json), [PR #149](pr149_e7m.json), [sonda](sonda_e7m.json)):
-- α = 0 frente a su eslabón sin mezcla: 1,9e−6 en log-p y 5,6e−9 en p, el mismo ruido que la base contra sí misma (1,9e−6 en log-p);
+- α = 0 frente a su eslabón sin mezcla: 1,9e−6 en log-p y 5,6e−9 en p, el mismo ruido que la base contra sí misma (1,9e−6 en log-p). No sale 0,0 exacto, así que pasa por la vía de respaldo del prerregistro: como mucho 4 veces ese ruido, ≤ 1e-5 en log-p y ≤ 1e-6 en p;
 - rama frente a la misma cuenta en float64: 2,4e−7 en p, 3,2e−6 en log-p y |logsumexp| 7,2e−7;
 - PR #149: futuro 0,0 y lote 9,5e−6 (0,0 y 9,5e−6 en la base); logsumexp 4,8e−7;
 - sonda de memoria: lote 4, pico 29,1 GiB.
@@ -112,19 +116,19 @@ Se parte de los FLOPs que declara la base. Se suma cada pasada de las comprobaci
 | [2](enmienda2_e7.md) | 17:05:24 | E7+M en carpeta plana, tope de 1e14 por eslabón y huella de cada módulo cargado | ningún examen |
 | [3](enmienda3_e7.md) | 17:42:10 | Cómo se aplicaría la contingencia E7-G sobre Brétema v13a (#341/#342) y qué es «BPB oficial» y «nuestra mejor marca» | ningún resultado; x0 en marcha desde las 17:39:37 |
 | [4](enmienda4_e7.md) | 17:49:12 | E7G+M, la mezcla sobre v13a, condicionada a E7+M y a E7-G | ningún resultado; x0 en marcha |
-| [5](enmienda5_e7.md) | 18:39:51 | E7-G sobre UltraGolfo-v9 (#347/#348), que apareció a las 18:10, y E7V+M | E7 y E7+M; nada de v9 |
-| [6](enmienda6_e7.md) | 19:27:55 | Una hora de decisión más para E7-G, justo después de sellarla, y la publicación en dos PR | E7 y E7+M; nada de v9 |
+| [5](enmienda5_e7.md) | 18:39:51 | E7-G sobre UltraGolfo-v9 (#347/#348), que apareció a las 18:10, y E7V+M | E7 y E7+M; de v9, solo metadatos, config y código (ningún examen ni pasada de red) |
+| [6](enmienda6_e7.md) | 19:27:55 | Una hora de decisión más para E7-G, justo después de sellarla, y la publicación en dos PR | E7 y E7+M; de v9, descarga, empaquetado y espejo (ningún examen ni pasada de red) |
 
 Las enmiendas 3, 4 y 5 dicen que se escribieron «hacia» las 17:45, 17:55 y 18:45 UTC; se sellaron antes, a las 17:42:10, 17:49:12 y 18:39:51. Al escribir la 5 ya se conocían E7 y E7+M, pero ningún examen ni ninguna pasada de red de v9. La receta, las puertas y la regla son las de E7 y E7+M, sin cambios.
 
 La enmienda 6 se escribió cuando se decidió publicar ya E7 y E7+M. Con eso la receta quedaba a la vista, y esperar a la primera hora fija (2-ene, 00:00 UTC) dejaba más de cuatro horas para que otro la aplicara antes sobre v9. Añade una hora de decisión justo después de sellarla, con las mismas condiciones, y se selló antes de cualquier pasada de red sobre v9.
 
 **Qué fija:**
-- la receta: una sola constante, sin piloto, y la mezcla de la #329 tal cual;
+- la receta: una sola constante, sin piloto, y la mezcla 0,95·p100 + 0,05·p075 de la #329, con el `ck_075` publicado tal cual (su ruta única);
 - las comprobaciones y sus tolerancias;
 - un control de la base con tolerancia 1e-5;
 - un único examen por configuración, con su regla de envío;
-- la contingencia E7-G: a horas fijas (2-ene a las 00, 06, 12 y 18 UTC; 3-ene a las 00, 06 y 12 UTC), aplicar la receta E7 sobre el mejor envío ajeno de la familia de la #335 que mejore nuestra mejor marca y no penalice ya los ids 0 y 1. La enmienda 6 añade una hora más, justo después de sellarla.
+- la contingencia E7-G: a horas fijas (2-ene a las 00, 06, 12 y 18 UTC; 3-ene a las 00, 06 y 12 UTC), aplicar la receta E7 sobre el mejor envío ajeno con base en la #335, o en uno de sus descendientes, que mejore nuestra mejor marca, no penalice ya los ids 0 y 1 y tenga cargador y código legibles. Lleva su propio x0', las mismas puertas, un solo examen y la regla E7' < min(su BPB oficial; x0'). La enmienda 6 añade una hora más, justo después de sellarla.
 
 **Decisión de E7-G (1-ene a las 19:28 UTC, por la enmienda 6):** la mejor candidata era UltraGolfo-v9 (#348, ikergarcia1996), con 0,927032 frente a nuestra mejor marca, 0,933944 (#337). No penaliza los ids 0 y 1, y sus `.py` son los de la #335 byte a byte; su config enciende la rama de logits bigrama, que se leyó entera. Brétema v13a (#342, 0,931313) quedaba por detrás, así que E7' y E7G+M, preparados por las enmiendas 3 y 4, no se examinan. E7V y E7V+M están en marcha desde las 19:28 UTC, y sus resultados irán en otra PR con su carpeta.
 
@@ -139,7 +143,7 @@ bash job_e7v.sh && bash job_e7vm.sh    # sobre la #348; sus resultados van en la
 
 Cada trabajo descarga lo que necesita y comprueba cada fichero contra el Hub. Después monta las variantes, mide la memoria, los FLOPs y las cuentas, y hace la identidad y la prueba de la #149. Después examina una sola vez el control (en `job_e7.sh` y `job_e7v.sh`) y la variante. Los registros están en `registro_*.log`.
 
-Entorno: torch 2.16.0+cu132, transformers 4.57.6, lm-eval 0.4.13 y datasets 4.4.2. El clon oficial está en `fdea74b`, con la tarea del examen igual que en `main`. La lista completa está en [pip_freeze.txt](pip_freeze.txt).
+Entorno: el de la enmienda 1, con torch 2.16.0+cu132, transformers 4.57.6, lm-eval 0.4.13 y datasets 4.4.2. La lista completa está en [pip_freeze.txt](pip_freeze.txt). El clon oficial está en `fdea74b`, con la tarea del examen igual que en `main`. Los trabajos solo instalan su entorno (el del prerregistro, torch 2.11.0+cu128) si no existe `/root/ENTORNO_OK`. En la A6000 ya existía, así que para repetir este mismo entorno hay que instalar antes `pip_freeze.txt` y crear ese fichero.
 
 La prueba en CPU de los dos módulos ([test_fin_texto_cpu.py](test_fin_texto_cpu.py) y [test_fin_texto_mezcla_cpu.py](test_fin_texto_mezcla_cpu.py)) se hizo antes de usar cada módulo en GPU, con un GolfoUltra de juguete cargado por `AutoModelForCausalLM` y `trust_remote_code`.
 
@@ -148,6 +152,7 @@ La prueba en CPU de los dos módulos ([test_fin_texto_cpu.py](test_fin_texto_cpu
 - **ikergarcia1996:** GolfoUltra v8 (#334/#335) y UltraGolfo-v9 (#347/#348), con todo su código y sus pesos.
 - **FranciscoAndreo:** la penalización finita de los símbolos especiales (#325, `lectura.py:113-116`).
 - **Greg3001:** la mezcla con `ck_075` de llull-v6 (#329).
+- **CalvoSeko:** la idea de mezclar en probabilidad con el corte anterior (#288/#289), que recoge la #329.
 - **rubenfb23:** Brétema v13a (#341/#342), para la que se preparó la contingencia E7-G.
 
 Las bases no traen NOTICE; el nuestro ([NOTICE](NOTICE)) las cita. Licencia: Apache-2.0.

@@ -17,5 +17,7 @@ Este trabajo se apoya en:
 - La penalización finita de log(256) a los símbolos especiales <bos> y <eos> es la de Iberia Marea Rutas Foco Plus F
   (FranciscoAndreo), PR #325/#326 (lectura.py:113-116, «We model continuation inside a text»), Apache-2.0.
 - La mezcla 0,95/0,05 en probabilidad con el corte ck_075 es la de llull-v6 (Greg3001), envío #329, Apache-2.0.
-- Brétema v13a (rubenfb23), PR #341/#342, solo se nombra en las enmiendas 3 y 4 y en los scripts de la contingencia
-  E7-G, que no llegó a aplicarse sobre ella; no se usa ningún fichero suyo.
+  La idea de mezclar con el corte anterior es de CalvoSeko (#288/#289), y la #329 la recoge.
+- Brétema v13a (rubenfb23), PR #341/#342, se nombra en las enmiendas 3 a 6, en el README y en los scripts de la
+  contingencia E7-G. Sobre ella no se ha hecho ninguna pasada de red, y esta carpeta no incluye ni publica
+  ningún fichero suyo.
