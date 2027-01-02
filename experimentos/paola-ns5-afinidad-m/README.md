@@ -23,8 +23,8 @@ log p = log(0,95 · p_afin + 0,05 · p_075), renormalizada.
 La mezcla baja 0,27 milésimas frente a la #376, y baja en las cuatro lenguas. La previsión registrada era de −0,1 a
 −0,4.
 
-Pesos: [neorichi/minigolfo-paola-ns5, rama `afinidad-m`](https://huggingface.co/neorichi/minigolfo-paola-ns5/tree/ed997c146bedb920a459ecb51424199991092a3b)
-(revisión `ed997c146bedb920a459ecb51424199991092a3b`). Sale de la rama `afinidad` (#376, `6c8f78cc…`) y en `ck_100`
+Pesos: [neorichi/minigolfo-paola-ns5, rama `afinidad-m`](https://huggingface.co/neorichi/minigolfo-paola-ns5/tree/6ef160ad31aa7829cd0f7269a62a31a447f14be6)
+(revisión `6ef160ad31aa7829cd0f7269a62a31a447f14be6`; los ficheros de `ck_100` son los del commit `ed997c14…`, y el siguiente solo cambia la ficha). Sale de la rama `afinidad` (#376, `6c8f78cc…`) y en `ck_100`
 solo añade:
 
 - `prev__model.safetensors`: el `ck_075/model.safetensors` de paola-ns5, byte a byte (`2976c008…`; copiado en el
