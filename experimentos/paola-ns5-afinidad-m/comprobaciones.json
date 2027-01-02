@@ -1,0 +1,32 @@
+{
+ "identidad": 0.0,
+ "efecto_mezcla": 1.4092469215393066,
+ "cordura_base": 0.15651884395629168,
+ "causalidad": {
+  "short": {
+   "future": 0.0,
+   "norm": 2.384185791015625e-07,
+   "truncated": 5.7220458984375e-06,
+   "batch": 7.62939453125e-06,
+   "labels": 0.0
+  },
+  "full": {
+   "future": 0.0,
+   "norm": 4.76837158203125e-07,
+   "truncated": 5.7220458984375e-06,
+   "batch": 5.7220458984375e-06,
+   "labels": 0.0
+  },
+  "repeated": {
+   "future": 0.0,
+   "norm": 4.76837158203125e-07,
+   "truncated": 3.814697265625e-06,
+   "batch": 3.814697265625e-06,
+   "labels": 0.0
+  }
+ },
+ "cordura_afm": 0.15682228840887547,
+ "cordura_ok": true,
+ "parametros": 3989714044,
+ "vram_gb": 46.85
+}
