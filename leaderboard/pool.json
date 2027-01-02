@@ -1321,5 +1321,23 @@
     "public": 0.925171512101934,
     "repo": "FranJAndreo/ultragolfo-v9-afinidad-lexica",
     "rev": "75c0f1c257e6528c938640a040d7d6403aca8dc2"
+  },
+  {
+    "pr": 375,
+    "authors": [
+      "neorichi"
+    ],
+    "public": 0.9235958572190947,
+    "repo": "neorichi/minigolfo-paola-ns5",
+    "rev": "38fd82de849700ab39675bf9a6799e172c290a14"
+  },
+  {
+    "pr": 376,
+    "authors": [
+      "neorichi"
+    ],
+    "public": 0.9221347556343868,
+    "repo": "neorichi/minigolfo-paola-ns5",
+    "rev": "6c8f78ccd6b8f65ba71ffc665fbd2c570821308f"
   }
 ]
