@@ -1348,5 +1348,14 @@
     "public": 0.9239972762628831,
     "repo": "xoelrdgz/minigolfo-philby",
     "rev": "32b3de11cbd2921b022e0b4c93910121396dee4c"
+  },
+  {
+    "pr": 381,
+    "authors": [
+      "ferpb"
+    ],
+    "public": 0.9372192840209586,
+    "repo": "ferpb/clb-moe128-joint-mem-minigolfo",
+    "rev": "d4fd9645b23a6b6a29ce45e83aad6672fcac53ea"
   }
 ]
