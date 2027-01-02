@@ -1339,5 +1339,14 @@
     "public": 0.9221347556343868,
     "repo": "neorichi/minigolfo-paola-ns5",
     "rev": "6c8f78ccd6b8f65ba71ffc665fbd2c570821308f"
+  },
+  {
+    "pr": 378,
+    "authors": [
+      "xoelrdgz"
+    ],
+    "public": 0.9239972762628831,
+    "repo": "xoelrdgz/minigolfo-philby",
+    "rev": "32b3de11cbd2921b022e0b4c93910121396dee4c"
   }
 ]
