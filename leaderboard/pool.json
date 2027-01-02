@@ -1312,5 +1312,14 @@
     "public": 1.0931071757460789,
     "repo": "JARC97-CL/tramontana-jarc1-minigolfo-s101",
     "rev": "dcda24a37d68ee68ec76a6ceb69b2a4f3e1b2555"
+  },
+  {
+    "pr": 372,
+    "authors": [
+      "franciscoandreo"
+    ],
+    "public": 0.925171512101934,
+    "repo": "FranJAndreo/ultragolfo-v9-afinidad-lexica",
+    "rev": "75c0f1c257e6528c938640a040d7d6403aca8dc2"
   }
 ]
