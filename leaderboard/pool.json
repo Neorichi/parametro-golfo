@@ -1303,5 +1303,14 @@
     "public": 0.9484126461434699,
     "repo": "gomjota/telar-v12-minigolfo-s101",
     "rev": "3069a832edee8cd153a3ec5331cf4d7eb279abd8"
+  },
+  {
+    "pr": 370,
+    "authors": [
+      "jonanderruizcolmenares"
+    ],
+    "public": 1.0931071757460789,
+    "repo": "JARC97-CL/tramontana-jarc1-minigolfo-s101",
+    "rev": "dcda24a37d68ee68ec76a6ceb69b2a4f3e1b2555"
   }
 ]

@@ -48,7 +48,7 @@ Mejor marca histórica por persona. Cuenta el BPB ponderado del último checkpoi
 | 34 | [alektebel](https://github.com/alektebel) | [cauce-lexico-raiz](https://github.com/cervanteslabs/parametro-golfo/pull/156) | **1,0365** | +11,31 % | Completo |
 | 35 | [ferpb](https://github.com/ferpb) | [compact-moe-pointer](https://github.com/cervanteslabs/parametro-golfo/pull/205) | **1,0585** | +9,44 % | Completo |
 | 36 | [marc-1212](https://github.com/marc-1212) | [loop-moe16-2p4x2p2-apv-v2](https://github.com/cervanteslabs/parametro-golfo/pull/362) | **1,0690** | +8,53 % | Completo |
-| 37 | [JonAnderRuizColmenares](https://github.com/JonAnderRuizColmenares) | [jarc-1](https://github.com/cervanteslabs/parametro-golfo/pull/259) | **1,1423** | +2,26 % | Completo |
+| 37 | [JonAnderRuizColmenares](https://github.com/JonAnderRuizColmenares) | [tramontana-ternarizado-jarc](https://github.com/cervanteslabs/parametro-golfo/pull/370) | **1,0931** | +6,47 % | Completo |
 
 ## Todos los envíos
 
@@ -191,14 +191,15 @@ Mejor marca histórica por persona. Cuenta el BPB ponderado del último checkpoi
 | 135 | [loop-70m-k2-rotate-pure](https://github.com/cervanteslabs/parametro-golfo/pull/86) | Completo | **1,0834** | 0,9733 | 1,0826 | 1,1376 | 1,2499 | -0,0854 vs. baseline | Looped Transformer puro 2+4x2+2 (69,8M únicos / 98,1M ejecutados) con Rotate the Loop (G=2), DepthAttnRes, Value Residual v0, GQA-6, Gated Attention, XSA y Muo… | 69,8 M | 2,929e17 | [HF](https://huggingface.co/AlexDopico/minigolfo-loop-70m-k2-rotate-pure/tree/4c29fae862fa36e6ebca5df6810e75813df9b7a3) |
 | 136 | [soap-full-b64-ademamix-aux-s101](https://github.com/cervanteslabs/parametro-golfo/pull/176) ([código](https://github.com/cervanteslabs/parametro-golfo/pull/175)) | Completo | **1,0862** | 0,9737 | 1,0880 | 1,1444 | 1,2512 | -0,0826 vs. baseline | Full Two-Sided SOAP en lote 64 (7.812 pasos) con AdEMAMix (momento doble escala) en el 13 % auxiliar (embeddings y 1D), Cautious WD y WSD 1-sqrt baja el BPB de… | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maurovidal/parametro-golfo-minigolfo-soap-full-b64-ademamix-aux-s101/tree/bbabc6834743f5f92808ed931dc9709b218b31ec) |
 | 137 | [soap-full-wsd-cwd-s101](https://github.com/cervanteslabs/parametro-golfo/pull/117) ([código](https://github.com/cervanteslabs/parametro-golfo/pull/83)) | Completo | **1,0918** | 0,9781 | 1,0915 | 1,1508 | 1,2604 | -0,0770 vs. baseline | Full Two-Sided SOAP con Cautious Weight Decay y calendario WSD 1-sqrt sobre el baseline intacto baja el BPB ponderado de 1,1688 a 1,0918 (−0,0770) sin cambiar … | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maurovidal/parametro-golfo-minigolfo-soap-full-wsd-cwd-s101/tree/e2dd788fc549758dbbd5308b6764bca7c03170fd) |
-| 138 | [qwen3-muon-5080](https://github.com/cervanteslabs/parametro-golfo/pull/69) | Completo | **1,0955** | 0,9825 | 1,0945 | 1,1525 | 1,2655 | -0,0733 vs. baseline | Reduce el BPB ponderado con un Qwen3 denso de 76,9 M, Muon y AdamW. | 76,9 M | 2,933e17 | [HF](https://huggingface.co/Javixy/parametro-golfo-minigolfo-qwen3-muon-5080/tree/b63c3d19264c9b5647381d239cec4339f7421b6a) |
-| 139 | [batan-98m](https://github.com/cervanteslabs/parametro-golfo/pull/63) | Completo | **1,0976** | 0,9836 | 1,0988 | 1,1547 | 1,2671 | -0,0712 vs. baseline | Referencia causal compartida por el softmax y seis cabezas de atención | 99,3 M | 2,956e17 | [HF](https://huggingface.co/fj-blanco/batan-98m/tree/fe658d081c53fc43b30a4463f55adaea8172e66b) |
-| 140 | [normuon-plus-s101](https://github.com/cervanteslabs/parametro-golfo/pull/65) | Completo | **1,1089** | 0,9935 | 1,1089 | 1,1680 | 1,2805 | -0,0599 vs. baseline | Optimizador NorMuon++ (Polar Express T=5, Split QKV, Cautious Weight Decay y AdamW desacoplado) sobre el baseline GPT-98M intacto, logrando 1,1089 BPB (−0,0599… | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maurovidal/parametro-golfo-minigolfo-normuon-plus-s101/tree/c7affa101c220179cb41d4aa829160e97c9cd317) |
-| 141 | [loop-69m-k2-muon](https://github.com/cervanteslabs/parametro-golfo/pull/57) | Completo | **1,1142** | 0,9991 | 1,1160 | 1,1705 | 1,2864 | -0,0545 vs. baseline | Transformer con loop de bloques centrales (2+4×2+2, 69,2M únicos / 97,5M ejecutados), RMSNorm, QK-Norm, SwiGLU y Muon nativo de PyTorch. | 69,2 M | 2,926e17 | [HF](https://huggingface.co/AlexDopico/minigolfo-loop-69m-k2-muon/tree/9aab621280322fd571c7138c57d06c2108be6758) |
-| 142 | [loop-55m-k3-qwen3](https://github.com/cervanteslabs/parametro-golfo/pull/73) | Completo | **1,1143** | 0,9985 | 1,1141 | 1,1720 | 1,2883 | -0,0545 vs. baseline | Looped Transformer puro 2+3x3+1 (K=3, r=0, 55,1M únicos / 97,5M ejecutados) exportado como Qwen3ForCausalLM nativo sin trust\_remote\_code, entrenado con lote 25… | 55,1 M | 2,926e17 | [HF](https://huggingface.co/hsilvosa/minigolfo-loop-55m-k3-qwen3/tree/32a80b214f9605a3ae10b1bae9ed63fe9e11cc99) |
-| 143 | [loop-2p2x4p2-muon-v1](https://github.com/cervanteslabs/parametro-golfo/pull/282) | Completo | **1,1309** | 1,0134 | 1,1323 | 1,1879 | 1,3076 | +0,0167 vs. [loop-69m-k2-muon](https://github.com/cervanteslabs/parametro-golfo/pull/57) (AlejandroDopico2) | Looped Transformer puro 2+2x4+2 (55,1M únicos / 97,5M ejecutados) con Muon: cambia el núcleo 4x2 de loop-69m-k2-muon (#57, AlejandroDopico2) por 2x4 con su mis… | 55,1 M | 2,926e17 | [HF](https://huggingface.co/marc-1212/minigolfo-loop-2p2x4p2-muon-v1/tree/e75f740284c273e581e4cf60a233ff48a496410d) |
-| 144 | [normuon-101](https://github.com/cervanteslabs/parametro-golfo/pull/56) | Completo | **1,1317** | 1,0132 | 1,1350 | 1,1926 | 1,3044 | -0,0371 vs. baseline | Compara NorMuon con QKV fusionada frente a AdamW en el mismo GPT denso. | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maarcoscuesta18/parametro-golfo-minigolfo-normuon-101/tree/c4ba1478a1c5dfebd70a3e1448fd2ecb56453820) |
-| 145 | [jarc-1](https://github.com/cervanteslabs/parametro-golfo/pull/259) | Completo | **1,1423** | 1,0223 | 1,1431 | 1,1977 | 1,3261 | -0,0264 vs. baseline | Qwen3.5 híbrido denso con optimizador Muon. | 98,1 M | 3,000e17 | [HF](https://huggingface.co/JARC97-CL/JARC-1/tree/2cc4503e4aac74702cb82499d89747e568f75493) |
+| 138 | [tramontana-ternarizado-jarc](https://github.com/cervanteslabs/parametro-golfo/pull/370) | Completo | **1,0931** | 0,9808 | 1,0952 | 1,1495 | 1,2594 | -0,0757 vs. baseline | Tramontana con proyecciones ternarias STE durante todo el entrenamiento. | 97,5 M | 3,000e17 | [HF](https://huggingface.co/JARC97-CL/tramontana-jarc1-minigolfo-s101/tree/dcda24a37d68ee68ec76a6ceb69b2a4f3e1b2555) |
+| 139 | [qwen3-muon-5080](https://github.com/cervanteslabs/parametro-golfo/pull/69) | Completo | **1,0955** | 0,9825 | 1,0945 | 1,1525 | 1,2655 | -0,0733 vs. baseline | Reduce el BPB ponderado con un Qwen3 denso de 76,9 M, Muon y AdamW. | 76,9 M | 2,933e17 | [HF](https://huggingface.co/Javixy/parametro-golfo-minigolfo-qwen3-muon-5080/tree/b63c3d19264c9b5647381d239cec4339f7421b6a) |
+| 140 | [batan-98m](https://github.com/cervanteslabs/parametro-golfo/pull/63) | Completo | **1,0976** | 0,9836 | 1,0988 | 1,1547 | 1,2671 | -0,0712 vs. baseline | Referencia causal compartida por el softmax y seis cabezas de atención | 99,3 M | 2,956e17 | [HF](https://huggingface.co/fj-blanco/batan-98m/tree/fe658d081c53fc43b30a4463f55adaea8172e66b) |
+| 141 | [normuon-plus-s101](https://github.com/cervanteslabs/parametro-golfo/pull/65) | Completo | **1,1089** | 0,9935 | 1,1089 | 1,1680 | 1,2805 | -0,0599 vs. baseline | Optimizador NorMuon++ (Polar Express T=5, Split QKV, Cautious Weight Decay y AdamW desacoplado) sobre el baseline GPT-98M intacto, logrando 1,1089 BPB (−0,0599… | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maurovidal/parametro-golfo-minigolfo-normuon-plus-s101/tree/c7affa101c220179cb41d4aa829160e97c9cd317) |
+| 142 | [loop-69m-k2-muon](https://github.com/cervanteslabs/parametro-golfo/pull/57) | Completo | **1,1142** | 0,9991 | 1,1160 | 1,1705 | 1,2864 | -0,0545 vs. baseline | Transformer con loop de bloques centrales (2+4×2+2, 69,2M únicos / 97,5M ejecutados), RMSNorm, QK-Norm, SwiGLU y Muon nativo de PyTorch. | 69,2 M | 2,926e17 | [HF](https://huggingface.co/AlexDopico/minigolfo-loop-69m-k2-muon/tree/9aab621280322fd571c7138c57d06c2108be6758) |
+| 143 | [loop-55m-k3-qwen3](https://github.com/cervanteslabs/parametro-golfo/pull/73) | Completo | **1,1143** | 0,9985 | 1,1141 | 1,1720 | 1,2883 | -0,0545 vs. baseline | Looped Transformer puro 2+3x3+1 (K=3, r=0, 55,1M únicos / 97,5M ejecutados) exportado como Qwen3ForCausalLM nativo sin trust\_remote\_code, entrenado con lote 25… | 55,1 M | 2,926e17 | [HF](https://huggingface.co/hsilvosa/minigolfo-loop-55m-k3-qwen3/tree/32a80b214f9605a3ae10b1bae9ed63fe9e11cc99) |
+| 144 | [loop-2p2x4p2-muon-v1](https://github.com/cervanteslabs/parametro-golfo/pull/282) | Completo | **1,1309** | 1,0134 | 1,1323 | 1,1879 | 1,3076 | +0,0167 vs. [loop-69m-k2-muon](https://github.com/cervanteslabs/parametro-golfo/pull/57) (AlejandroDopico2) | Looped Transformer puro 2+2x4+2 (55,1M únicos / 97,5M ejecutados) con Muon: cambia el núcleo 4x2 de loop-69m-k2-muon (#57, AlejandroDopico2) por 2x4 con su mis… | 55,1 M | 2,926e17 | [HF](https://huggingface.co/marc-1212/minigolfo-loop-2p2x4p2-muon-v1/tree/e75f740284c273e581e4cf60a233ff48a496410d) |
+| 145 | [normuon-101](https://github.com/cervanteslabs/parametro-golfo/pull/56) | Completo | **1,1317** | 1,0132 | 1,1350 | 1,1926 | 1,3044 | -0,0371 vs. baseline | Compara NorMuon con QKV fusionada frente a AdamW en el mismo GPT denso. | 97,6 M | 2,929e17 | [HF](https://huggingface.co/maarcoscuesta18/parametro-golfo-minigolfo-normuon-101/tree/c4ba1478a1c5dfebd70a3e1448fd2ecb56453820) |
+| 146 | [jarc-1](https://github.com/cervanteslabs/parametro-golfo/pull/259) | Completo | **1,1423** | 1,0223 | 1,1431 | 1,1977 | 1,3261 | -0,0264 vs. baseline | Qwen3.5 híbrido denso con optimizador Muon. | 98,1 M | 3,000e17 | [HF](https://huggingface.co/JARC97-CL/JARC-1/tree/2cc4503e4aac74702cb82499d89747e568f75493) |
 | — | [machado](https://github.com/cervanteslabs/parametro-golfo/pull/131) | Datos ampliados | **0,9393** | 0,8592 | 0,9302 | 0,9842 | 1,0638 | -0,2295 vs. baseline | Wave 5 a 1.888M tokens (14L d=320 con atención desacoplada Q=256/KV=128 GQA 4/2 hd=64, 14/14 MoE-48 top-3 + shared gated, 330,4M tot / 25,9M act) con memoria l… | 330,4 M | 2,934e17 | [HF](https://huggingface.co/f1rediablo/minigolfo-machado-s101/tree/d60b68a2fd773a25d793896fd85e1fb68b2f9863) |
 | — | [engram-moe-20m](https://github.com/cervanteslabs/parametro-golfo/pull/124) | Datos ampliados | **0,9430** | 0,8602 | 0,9359 | 0,9905 | 1,0684 | -0,2257 vs. baseline | MoE-48 fino de baja activación (19,87M act / 334,36M tot) sobre 1,953B tokens con memoria léxica causal multi-profundidad (DeepSeek Engram en capas \[1,5,9\]+pos… | 334,4 M | 2,975e17 | [HF](https://huggingface.co/hsilvosa/minigolfo-engram-moe-20m/tree/5d55e9347a5ce6f0763124eed526e7d0fab59447) |
 | — | [diego](https://github.com/cervanteslabs/parametro-golfo/pull/123) | Datos ampliados | **0,9491** | 0,8660 | 0,9410 | 0,9961 | 1,0766 | -0,2196 vs. baseline | Escalado Chinchilla MoE-32 extremo a 1.500M tokens (12L d=384 GQA 6/3, 231,1M tot / 31,8M act, balanceo dual 0,005/0,005, F.grouped\_mm BF16 compilado sin corte… | 231,1 M | 2,934e17 | [HF](https://huggingface.co/f1rediablo/minigolfo-diego-s101/tree/80b04d9a83055e72ecae5a2f0c230ab4d0918507) |
@@ -273,39 +274,40 @@ Mejor marca histórica por persona. Cuenta el BPB ponderado del último checkpoi
 | 2 | marc-1212 | [#282](https://github.com/cervanteslabs/parametro-golfo/pull/282) | 1,1309 | 1,2274 | **1,1888** |
 
 <details>
-<summary>Pendientes (143)</summary>
+<summary>Pendientes (144)</summary>
 
 | PR | Estado |
 |---|---|
-| [#369](https://github.com/cervanteslabs/parametro-golfo/pull/369) | Próximo corte |
+| [#370](https://github.com/cervanteslabs/parametro-golfo/pull/370) | Próximo corte |
+| [#369](https://github.com/cervanteslabs/parametro-golfo/pull/369) | En cola |
 | [#368](https://github.com/cervanteslabs/parametro-golfo/pull/368) | En cola |
 | [#366](https://github.com/cervanteslabs/parametro-golfo/pull/366) | En cola |
 | [#365](https://github.com/cervanteslabs/parametro-golfo/pull/365) | Evaluando |
 | [#364](https://github.com/cervanteslabs/parametro-golfo/pull/364) | En cola |
 | [#362](https://github.com/cervanteslabs/parametro-golfo/pull/362) | En cola |
-| [#361](https://github.com/cervanteslabs/parametro-golfo/pull/361) | En cola |
+| [#361](https://github.com/cervanteslabs/parametro-golfo/pull/361) | En revisión |
 | [#359](https://github.com/cervanteslabs/parametro-golfo/pull/359) | En cola |
 | [#358](https://github.com/cervanteslabs/parametro-golfo/pull/358) | En cola |
 | [#356](https://github.com/cervanteslabs/parametro-golfo/pull/356) | En cola |
 | [#353](https://github.com/cervanteslabs/parametro-golfo/pull/353) | En cola |
 | [#352](https://github.com/cervanteslabs/parametro-golfo/pull/352) | En cola |
 | [#350](https://github.com/cervanteslabs/parametro-golfo/pull/350) | En cola |
-| [#348](https://github.com/cervanteslabs/parametro-golfo/pull/348) | Evaluando |
+| [#348](https://github.com/cervanteslabs/parametro-golfo/pull/348) | En revisión |
 | [#346](https://github.com/cervanteslabs/parametro-golfo/pull/346) | En revisión |
-| [#342](https://github.com/cervanteslabs/parametro-golfo/pull/342) | En cola |
+| [#342](https://github.com/cervanteslabs/parametro-golfo/pull/342) | En revisión |
 | [#339](https://github.com/cervanteslabs/parametro-golfo/pull/339) | En cola |
 | [#337](https://github.com/cervanteslabs/parametro-golfo/pull/337) | En cola |
 | [#335](https://github.com/cervanteslabs/parametro-golfo/pull/335) | En cola |
 | [#333](https://github.com/cervanteslabs/parametro-golfo/pull/333) | En cola |
 | [#332](https://github.com/cervanteslabs/parametro-golfo/pull/332) | En cola |
 | [#331](https://github.com/cervanteslabs/parametro-golfo/pull/331) | En cola |
-| [#329](https://github.com/cervanteslabs/parametro-golfo/pull/329) | En cola |
+| [#329](https://github.com/cervanteslabs/parametro-golfo/pull/329) | Evaluado, pendiente de publicación |
 | [#326](https://github.com/cervanteslabs/parametro-golfo/pull/326) | En revisión |
 | [#324](https://github.com/cervanteslabs/parametro-golfo/pull/324) | En revisión |
 | [#321](https://github.com/cervanteslabs/parametro-golfo/pull/321) | En cola |
 | [#319](https://github.com/cervanteslabs/parametro-golfo/pull/319) | En cola |
 | [#317](https://github.com/cervanteslabs/parametro-golfo/pull/317) | En cola |
-| [#316](https://github.com/cervanteslabs/parametro-golfo/pull/316) | En cola |
+| [#316](https://github.com/cervanteslabs/parametro-golfo/pull/316) | Evaluando |
 | [#311](https://github.com/cervanteslabs/parametro-golfo/pull/311) | En cola |
 | [#309](https://github.com/cervanteslabs/parametro-golfo/pull/309) | En cola |
 | [#308](https://github.com/cervanteslabs/parametro-golfo/pull/308) | En cola |
